@@ -1,0 +1,25 @@
+nginx: the configuration file C:/Users/Asus/Documents/Codex/2026-12-16/new-chat/work/final-native/nginx.conf syntax is ok
+nginx: configuration file C:/Users/Asus/Documents/Codex/2026-12-16/new-chat/work/final-native/nginx.conf test is successful
+waiting for server to start.... done
+server started
+applicants-service on 18181: GET /health → 200
+notify-service on 18182: GET /health → 200
+lost-items-service on 18183: GET /health → 200
+lost-items-service on 18184: GET /health → 200
+POST /api/applicants → 201
+GET /api/applicants/1 → 200
+PUT /api/applicants/1 → 200
+POST /api/lost-items → 201
+GET /api/lost-items/1 → 200
+PUT /api/lost-items/1 → 200
+POST /api/lost-items → 400
+GET /api/notifications → 200
+DELETE /api/applicants/1 → 409
+DELETE /api/lost-items/1 → 204
+DELETE /api/applicants/1 → 204
+GET /admin → 404
+nginx upstreams: 127.0.0.1:18184 → 127.0.0.1:18183 → 127.0.0.1:18184 → 127.0.0.1:18183 → 127.0.0.1:18184 → 127.0.0.1:18183
+Rate limiter: received HTTP 429 on burst.
+Native validation passed. Redis and Linux containers were not part of this run.
+waiting for server to shut down.... done
+server stopped

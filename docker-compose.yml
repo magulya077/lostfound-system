@@ -1,0 +1,86 @@
+name: lostfound-system
+
+x-java-health: &java-health
+  test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+  interval: 5s
+  timeout: 3s
+  start_period: 25s
+  retries: 12
+
+x-postgres-client: &postgres-client
+  DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-app}
+  DB_USER: ${DB_USER:-postgres}
+  DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+
+services:
+  gateway:
+    image: nginx:1.28-alpine
+    ports: ["127.0.0.1:8080:80"]
+    volumes: ["./gateway/nginx.conf:/etc/nginx/nginx.conf:ro"]
+    networks: [frontend, backend]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    depends_on:
+      applicants: {condition: service_healthy}
+      lost-items: {condition: service_healthy}
+      notify: {condition: service_healthy}
+  applicants:
+    image: ${DOCKERHUB_USER:?Set DOCKERHUB_USER in .env}/lostfound-applicants:1.0
+    build: ./applicants-service
+    environment: *postgres-client
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [backend]
+    healthcheck: *java-health
+  lost-items:
+    image: ${DOCKERHUB_USER:?Set DOCKERHUB_USER in .env}/lostfound-lost-items:1.0
+    build: ./lost-items-service
+    environment:
+      <<: *postgres-client
+      APPLICANTS_URL: http://applicants:8080
+      NOTIFY_URL: http://notify:8080
+      REDIS_HOST: redis
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      applicants: {condition: service_healthy}
+      notify: {condition: service_healthy}
+    networks: [backend]
+    healthcheck: *java-health
+  notify:
+    image: ${DOCKERHUB_USER:?Set DOCKERHUB_USER in .env}/lostfound-notify:1.0
+    build: ./notify-service
+    networks: [backend]
+    healthcheck: *java-health
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DB_NAME:-app}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-lostfound.sql:ro
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  redis:
+    image: redis:7-alpine
+    networks: [backend]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+networks:
+  frontend:
+  backend:
+    internal: true
+volumes:
+  db_data:
