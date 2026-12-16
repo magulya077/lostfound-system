@@ -13,6 +13,14 @@ jobs:
       DOCKERHUB_USER: ci
     steps:
       - uses: actions/checkout@v4
+      - name: Authenticate base image pulls when credentials are available
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [[ -n "$DOCKERHUB_USERNAME" && -n "$DOCKERHUB_TOKEN" ]]; then
+            printf '%s' "$DOCKERHUB_TOKEN" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
+          fi
       - name: Validate, build and run
         run: |
           printf 'DB_PASSWORD=%s\n' "$(openssl rand -hex 24)" > .env
