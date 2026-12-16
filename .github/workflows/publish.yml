@@ -31,6 +31,8 @@ jobs:
           ./scripts/check.sh | tee check-result.txt
       - name: Check that the database volume survives a restart
         run: |
+          # Drain nginx's burst queue after the intentional HTTP 429 test.
+          sleep 3
           body=$(curl -fsS -H 'Content-Type: application/json' \
             --data '{"fullName":"Проверка тома","phone":"+70000000000"}' \
             http://127.0.0.1:8080/api/applicants)
