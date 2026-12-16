@@ -42,7 +42,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: magulya077/devops-kt4
-          ref: 7dd42884ada7f2550f135cbad7aa0c7fad7da8b
+          ref: 7dd42884ada7f2550f135cbad7aa0dc7fad7da8b
           path: .kt4
       - name: Publish the KT4 image required for architecture
         run: |
