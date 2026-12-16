@@ -54,3 +54,23 @@ docker compose logs notify
 - [Проверки безопасности](docs/security.md)
 - [Портфолио](portfolio/)
 - [Разрешение конфликта Git](git-conflict.md)
+
+## Портфолио
+
+- [Паспорт проекта](portfolio/Pasport_proekta_Suleymanov.pdf) · [Word](portfolio/Pasport_proekta_Suleymanov.docx)
+- [Презентация](portfolio/Prezentatsiya_Suleymanov.pdf) · [PowerPoint](portfolio/Prezentatsiya_Suleymanov.pptx)
+- [Отчёт о проверке](portfolio/Otchet_Suleymanov.pdf) · [Вывод scripts/check.sh](docs/check-result.txt)
+
+## Проверенный выпуск
+
+Для запуска без сборки укажите в .env значение DOCKERHUB_USER=magulya77
+и собственный непустой DB_PASSWORD. Выполните команду запуска с --no-build из раздела об образах.
+Публичные образы с тегом 1.0 —
+[applicants](https://hub.docker.com/r/magulya77/lostfound-applicants),
+[lost-items](https://hub.docker.com/r/magulya77/lostfound-lost-items),
+[notify](https://hub.docker.com/r/magulya77/lostfound-notify).
+
+[Сборка и запуск из Docker Hub](https://github.com/magulya077/lostfound-system/actions/runs/49907305301)
+подтвердили CRUD, Redis MISS → HIT, уведомления, работу двух реплик и сохранность записи после перезапуска.
+[Проверка CI](https://github.com/magulya077/lostfound-system/actions/runs/49907579507).
+Для повторной публикации владелец отдельно задаёт в Actions секреты DOCKERHUB_USERNAME и DOCKERHUB_TOKEN.
