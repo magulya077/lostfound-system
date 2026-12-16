@@ -1,0 +1,19 @@
+{"status":"ok","service":"gateway"}
+[OK] GET /health/applicants → 200
+[OK] GET /health/notify → 200
+[OK] POST /api/applicants → 201
+[OK] GET /api/applicants/1 → 200
+[OK] PUT /api/applicants/1 → 200
+[OK] POST /api/lost-items → 201
+[OK] GET /api/lost-items/1 → 200
+[OK] PUT /api/lost-items/1 → 200
+[OK] GET /api/lost-items → 200
+[OK] GET /api/lost-items → 200
+[OK] Redis MISS → HIT
+[OK] GET /api/notifications → 200
+[OK] GET /admin → 404
+[OK] DELETE /api/lost-items/1 → 204
+[OK] DELETE /api/applicants/1 → 204
+[OK] Две реплики: 172.18.0.6:8080
+172.18.0.7:8080
+[OK] Шлюз скрывает версию nginx и ограничивает запросы
