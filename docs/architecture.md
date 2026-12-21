@@ -15,7 +15,10 @@ C4Context
   Rel(user, sys, "Создаёт и просматривает: потерянные вещи", "HTTPS")
   Rel(sys, ext, "Отправляет уведомления", "HTTPS")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+```
 
+## 3. C4 Level 2 - Container
+```mermaid
 C4Container
   title Уровень 2. Container – Бюро находок
   Person(user, "Заявитель")
@@ -38,7 +41,10 @@ C4Container
   Rel(main, cache, "GET / SET", "TCP :6379")
   Rel(notify, ext, "Уведомление (имитация)", "HTTPS")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
+```
 
+## 4. C4 Level 3 - Component
+```mermaid
 C4Component
   title Уровень 3. Component – lost-items-service
   Container(gw, "API Gateway", "nginx")
@@ -61,7 +67,9 @@ C4Component
   Rel(client, people, "GET /applicants/:id")
   Rel(client, notify, "POST /notify")
   UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
-
+```
+## 5. Путь запроса
+```mermaid
 sequenceDiagram
   actor U as Заявитель
   participant G as Gateway (nginx)
@@ -79,6 +87,7 @@ sequenceDiagram
   M->>N: POST /notify
   M-->>G: 201 Created
   G-->>U: 201 + JSON
+```
 
 ## 6. Роли компонентов
 | Компонент | Технология | Роль |
@@ -91,7 +100,27 @@ sequenceDiagram
 | Redis | redis:7-alpine | ... |
 
 ## 7. Почему Redis
-...своими словами: что в системе «Бюро находок» читают чаще, чем меняют, и что даёт кэш...
+В системе «Бюро находок» список потерянных вещей (GET /lost-items) читают значительно чаще, чем создают, обновляют или удаляют записи. Кэширование этого списка в Redis с TTL 30 секунд даёт следующее:
+
+    Снижение нагрузки на PostgreSQL — повторные запросы на чтение обслуживаются из памяти, а не из БД.
+
+    Ускорение ответа — Redis отвечает за миллисекунды, что особенно заметно при частых запросах.
+
+    Инвалидация при изменениях — при POST, PUT и DELETE кэш сбрасывается (DEL), поэтому данные остаются актуальными.
+
+    Простота — один ключ lost-items:all, сериализация JSON, минимальная сложность.
 
 ## 8. Безопасность
-...перечислите минимум 5 мер из этапа 13 и объясните каждую одной фразой...
+Ограничение частоты запросов (rate limiting) — в Nginx настроен limit_req_zone (5 запросов/сек с одного IP), что защищает от перегрузки и простых DoS-атак.
+
+Скрытие версии сервера — server_tokens off; в Nginx убирает номер версии из заголовка Server, затрудняя подбор эксплойтов.
+
+Изоляция сетей Docker — сервисы разделены на сети frontend и backend, причём backend объявлена как internal: true, поэтому БД и Redis недоступны извне.
+
+Параметризованные SQL-запросы — JdbcTemplate с плейсхолдерами ? исключает SQL-инъекции.
+
+Валидация входных данных — контроллеры проверяют обязательные поля (fullName, item) и возвращают 400 Bad Request при некорректных данных.
+
+Секреты через переменные окружения — пароль БД и адреса сервисов передаются через ${DB_PASSWORD}, ${PEOPLE_URL} и т.д., а не хранятся в коде.
+
+Ограничение памяти Redis — --maxmemory 64mb --maxmemory-policy allkeys-lru предотвращает переполнение памяти и вытеснение ключей.
